@@ -562,7 +562,7 @@ ggsave("~/Desktop/bulk_amp_vs_phase_err_count.pdf", plot = bulk_amp_vs_phase_err
 
 ```
 
-#### Plotting by group: count distributions (cosine) and waveforms (NB)
+#### Plotting by group: count distributions and waveforms
 
 ```{r}
 #Same style as the plot above, for a subset of settings in one row
@@ -738,7 +738,6 @@ load:
 ```{r}
 load("~/Desktop/df_24kcells10kgenes_12times_epsilon03_idealized_0to7hrsSTD_5waveforms_exotic.RData")
 ```
-
 ```{r}
 #Keep rows of results where bulk amp > thresh & not NaN
 df_filt_ideal = dplyr::filter(df_ideal, !is.na(phi) & amplitude_bulk >= 0.5 & phi_true*12/pi <= 5)
@@ -784,7 +783,8 @@ ggsave("~/Desktop/Simulated_phi_acc_idealized_exotic_simplified.pdf", plot = phi
 
 ```
 
-#### Plotting by group: count distributions (cosine) and waveforms (NB)
+
+#### Plotting by group: count distributions and waveforms
 
 ```{r}
 #plot_phi_acc_subset(), dist_settings and waveform_settings are defined in the realistic plotting section
