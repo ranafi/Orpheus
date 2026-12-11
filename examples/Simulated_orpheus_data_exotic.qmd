@@ -605,6 +605,45 @@ ggsave("~/Desktop/Simulated_phi_acc_dists.pdf", plot = phi_acc_dist_plot, width 
 ggsave("~/Desktop/Simulated_phi_acc_waveforms.pdf", plot = phi_acc_waveform_plot, width = 12, height = 4, units = "in")
 ```
 
+#### Cosine NB by true mesor tertile
+
+```{r}
+library(dplyr)
+library(ggplot2)
+
+if (!exists("df", inherits = FALSE)) {
+  load("~/Desktop/df_8kcells10kgenes_6times_epsilon03_0to7hrsSTD_5waveforms_exotic.RData")
+}
+
+# G_true is uniform on [0.1, 5], so these population tertiles are independent of ORPHEUS filtering.
+# Keep low fitted amplitudes because simulated rhythm amplitude scales with G_true.
+df_G = df %>%
+  filter(waveform == "cosine", dist == "nb", is.finite(phi), phi_true <= 5 / 12 * pi) %>%
+  mutate(true_phi_hrs = round(phi_true * 12 / pi, 8),
+         G_bin = cut(G_true, breaks = seq(0.1, 5, length.out = 4), include.lowest = TRUE,
+                     labels = c("Low G", "Middle G", "High G")))
+
+# One row per retained gene at each true phi. Show zero counts for empty combinations.
+with(df_G, table("True phi (hrs)" = factor(true_phi_hrs, levels = seq(0, 5, by = 0.5)),
+                     "True mesor tertile" = G_bin))
+
+phi_acc_G_plot = ggplot(df_G, aes(x = true_phi_hrs, y = phi * 12 / pi)) +
+  geom_boxplot(aes(group = factor(true_phi_hrs), fill = true_phi_hrs), outlier.shape = NA) +
+  scale_fill_distiller(palette = "Spectral", guide = "none") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "dashed") +
+  facet_wrap(~G_bin, nrow = 1, drop = FALSE) +
+  labs(x = "True phase std. (hrs)", y = "Predicted phase std. (hrs)") +
+  theme_bw() +
+  theme(strip.background = element_blank(),
+        strip.text = element_text(color = "black", size = 12),
+        axis.text.x = element_text(size = 14), axis.text.y = element_text(size = 14),
+        axis.title.x = element_text(size = 16), axis.title.y = element_text(size = 16)) +
+  coord_fixed(ylim = c(0, 9))
+
+phi_acc_G_plot
+ggsave("~/Desktop/Simulated_phi_acc_G_tertiles.pdf", plot = phi_acc_G_plot, width = 9, height = 4, units = "in")
+```
+
 ### Idealized Scenario:
 
 ```{r}
@@ -756,6 +795,45 @@ phi_acc_waveform_plot_ideal
 
 ggsave("~/Desktop/Simulated_phi_acc_idealized_dists.pdf", plot = phi_acc_dist_plot_ideal, width = 9, height = 4, units = "in")
 ggsave("~/Desktop/Simulated_phi_acc_idealized_waveforms.pdf", plot = phi_acc_waveform_plot_ideal, width = 12, height = 4, units = "in")
+```
+
+#### Cosine NB by true mesor tertile
+
+```{r}
+library(dplyr)
+library(ggplot2)
+
+if (!exists("df_ideal", inherits = FALSE)) {
+  load("~/Desktop/df_24kcells10kgenes_12times_epsilon03_idealized_0to7hrsSTD_5waveforms_exotic.RData")
+}
+
+# G_true is uniform on [0.1, 5], so these population tertiles are independent of ORPHEUS filtering.
+# Keep low fitted amplitudes because simulated rhythm amplitude scales with G_true.
+df_G_ideal = df_ideal %>%
+  filter(waveform == "cosine", dist == "nb", is.finite(phi), phi_true <= 5 / 12 * pi) %>%
+  mutate(true_phi_hrs = round(phi_true * 12 / pi, 8),
+         G_bin = cut(G_true, breaks = seq(0.1, 5, length.out = 4), include.lowest = TRUE,
+                     labels = c("Low G", "Middle G", "High G")))
+
+# One row per retained gene at each true phi. Show zero counts for empty combinations.
+with(df_G_ideal, table("True phi (hrs)" = factor(true_phi_hrs, levels = seq(0, 5, by = 0.5)),
+                     "True mesor tertile" = G_bin))
+
+phi_acc_G_plot_ideal = ggplot(df_G_ideal, aes(x = true_phi_hrs, y = phi * 12 / pi)) +
+  geom_boxplot(aes(group = factor(true_phi_hrs), fill = true_phi_hrs), outlier.shape = NA) +
+  scale_fill_distiller(palette = "Spectral", guide = "none") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "dashed") +
+  facet_wrap(~G_bin, nrow = 1, drop = FALSE) +
+  labs(x = "True phase std. (hrs)", y = "Predicted phase std. (hrs)") +
+  theme_bw() +
+  theme(strip.background = element_blank(),
+        strip.text = element_text(color = "black", size = 12),
+        axis.text.x = element_text(size = 14), axis.text.y = element_text(size = 14),
+        axis.title.x = element_text(size = 16), axis.title.y = element_text(size = 16)) +
+  coord_fixed(ylim = c(0, 9))
+
+phi_acc_G_plot_ideal
+ggsave("~/Desktop/Simulated_phi_acc_idealized_G_tertiles.pdf", plot = phi_acc_G_plot_ideal, width = 9, height = 4, units = "in")
 ```
 
 ### Example single-cell rhythms
