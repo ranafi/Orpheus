@@ -616,9 +616,9 @@ if (!exists("df", inherits = FALSE)) {
 }
 
 # G_true is uniform on [0.1, 5], so these population tertiles are independent of ORPHEUS filtering.
-# Keep low fitted amplitudes because simulated rhythm amplitude scales with G_true.
+# Apply the same fitted bulk amplitude cutoff as the other accuracy plots.
 df_G = df %>%
-  filter(waveform == "cosine", dist == "nb", is.finite(phi), phi_true <= 5 / 12 * pi) %>%
+  filter(waveform == "cosine", dist == "nb", amplitude_bulk >= 0.5, is.finite(phi), phi_true <= 5 / 12 * pi) %>%
   mutate(true_phi_hrs = round(phi_true * 12 / pi, 8),
          G_bin = cut(G_true, breaks = seq(0.1, 5, length.out = 4), include.lowest = TRUE,
                      labels = c("Low G", "Middle G", "High G")))
@@ -808,9 +808,9 @@ if (!exists("df_ideal", inherits = FALSE)) {
 }
 
 # G_true is uniform on [0.1, 5], so these population tertiles are independent of ORPHEUS filtering.
-# Keep low fitted amplitudes because simulated rhythm amplitude scales with G_true.
+# Apply the same fitted bulk amplitude cutoff as the other accuracy plots.
 df_G_ideal = df_ideal %>%
-  filter(waveform == "cosine", dist == "nb", is.finite(phi), phi_true <= 5 / 12 * pi) %>%
+  filter(waveform == "cosine", dist == "nb", amplitude_bulk >= 0.5, is.finite(phi), phi_true <= 5 / 12 * pi) %>%
   mutate(true_phi_hrs = round(phi_true * 12 / pi, 8),
          G_bin = cut(G_true, breaks = seq(0.1, 5, length.out = 4), include.lowest = TRUE,
                      labels = c("Low G", "Middle G", "High G")))
